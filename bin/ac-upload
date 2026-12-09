@@ -1,0 +1,63 @@
+#!/usr/bin/env -S python3 -I
+"""Загрузка файлов в Active Collab: ac-upload <файл>... Печатает ответ сервера с кодами."""
+import base64, json, mimetypes, os, sys, urllib.error, urllib.request
+
+URL = 'https://app.activecollab.com/182296/api/v1/mcp'
+TOKEN_FILE = os.path.expanduser('~/.config/activecollab/token')
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+opener = urllib.request.build_opener(NoRedirect)
+session = {}
+
+
+def call(token, payload):
+    headers = {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json, text/event-stream',
+        **session,
+    }
+    request = urllib.request.Request(URL, json.dumps(payload).encode(), headers)
+    try:
+        with opener.open(request, timeout=120) as response:
+            session_id = response.headers.get('Mcp-Session-Id')
+            if session_id:
+                session['Mcp-Session-Id'] = session_id
+            body = response.read().decode()
+    except urllib.error.HTTPError as error:
+        sys.exit(f'HTTP {error.code}: {error.read().decode(errors="replace")[:500].replace(token, "***")}')
+    if not body.strip():
+        return None
+    if body.lstrip().startswith('{'):
+        return json.loads(body)
+    data = [line[5:].strip() for line in body.splitlines() if line.startswith('data:')]
+    messages = [json.loads(item) for item in data if item]
+    return next(m for m in messages if m.get('id') == payload.get('id'))
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    files = []
+    for path in sys.argv[1:]:
+        with open(path, 'rb') as file:
+            contents = base64.b64encode(file.read()).decode()
+        mime = mimetypes.guess_type(path)[0] or 'application/octet-stream'
+        files.append({'filename': os.path.basename(path), 'contents': contents, 'mime_type': mime})
+    with open(TOKEN_FILE) as file:
+        token = file.read().strip()
+    call(token, {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {
+        'protocolVersion': '2025-06-18', 'capabilities': {},
+        'clientInfo': {'name': 'file-upload', 'version': '1.0'}}})
+    call(token, {'jsonrpc': '2.0', 'method': 'notifications/initialized'})
+    result = call(token, {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call', 'params': {
+        'name': 'upload_files', 'arguments': {'files': {f'file{i}': f for i, f in enumerate(files)}}}})
+    print(json.dumps(result.get('result') or result, ensure_ascii=False, indent=1).replace(token, '***'))
+
+
+main()
