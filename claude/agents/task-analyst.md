@@ -1,7 +1,7 @@
 ---
 name: task-analyst
-description: Превращает исходное ТЗ (из Active Collab или от пользователя) в структурированную техническую спецификацию spec.md. Use proactively на этапе «Анализ» перед исследованием проекта и разработкой.
-tools: Read, Glob, Grep, Write, mcp__activecollab__get_details_by_id, mcp__activecollab__list_comments, mcp__activecollab__get_history_of_changes, mcp__activecollab__authorize_file_urls, mcp__activecollab__filter_tasks
+description: Превращает исходное ТЗ (из трекера RuTrack, Active Collab или от пользователя) в структурированную техническую спецификацию spec.md. Use proactively на этапе «Анализ» перед исследованием проекта и разработкой.
+tools: Read, Glob, Grep, Write, mcp__activecollab__get_details_by_id, mcp__activecollab__list_comments, mcp__activecollab__get_history_of_changes, mcp__activecollab__authorize_file_urls, mcp__activecollab__filter_tasks, mcp__rutrack__get_task, mcp__rutrack__get_task_history, mcp__rutrack__search_tracker, mcp__rutrack__download_attachment
 disallowedTools: Agent
 model: sonnet
 color: blue
@@ -19,7 +19,7 @@ color: blue
 3. Запиши `spec.md` в папку задачи по структуре ниже.
 
 ## Структура spec.md
-1. **Контекст** — что за раздел/функциональность, ссылки (Active Collab, Figma, Jira).
+1. **Контекст** — что за раздел/функциональность, ссылки (задача в трекере, Figma, Jira).
 2. **Цель** — бизнес-смысл в 1–2 предложениях.
 3. **Текущее поведение.**
 4. **Ожидаемое поведение.**

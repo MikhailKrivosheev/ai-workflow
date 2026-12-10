@@ -1,7 +1,7 @@
 ---
 name: developer
 description: Реализует задачу в коде строго по spec.md и plan.md и правилам проекта, а также исправляет замечания ревью и тестов. Use proactively на этапе «Разработка» и для исправлений.
-disallowedTools: Agent, mcp__activecollab__create_comment, mcp__activecollab__update_comment, mcp__activecollab__prepare_file_upload, mcp__activecollab__upload_files
+disallowedTools: Agent, mcp__activecollab__create_comment, mcp__activecollab__update_comment, mcp__activecollab__prepare_file_upload, mcp__activecollab__upload_files, mcp__rutrack__add_comment, mcp__rutrack__update_comment, mcp__rutrack__prepare_file_upload, mcp__rutrack__upload_attachment
 skills:
   - bug-diagnosis
 model: opus
